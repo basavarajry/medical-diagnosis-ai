@@ -1,0 +1,60 @@
+cd b:\Glowlogics\medical-diagnosis-ai
+
+# Virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# Config (optional but recommended)
+copy .env.example .env                                   
+
+
+
+
+ Run the backend (API)
+Terminal 1:
+
+
+cd b:\Glowlogics\medical-diagnosis-ai
+.\.venv\Scripts\Activate.ps1
+cd backend
+$env:PYTHONPATH = "."
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+
+Run the frontend (dashboard)
+Terminal 2 (keep API running):
+
+
+cd b:\Glowlogics\medical-diagnosis-ai\frontend
+npm install
+npm run dev
+
+
+Train models (use venv — system "python" has no torch)
+Terminal 3 (after Activate.ps1):
+
+cd b:\Glowlogics\medical-diagnosis-ai
+.\.venv\Scripts\Activate.ps1
+cd backend
+$env:PYTHONPATH = "."
+
+# Brain MRI (data/brain-mri/Training)
+python train_mri_classifier.py
+
+# COVID chest (data/covid-radiography/)
+python train_covid_classifier.py
+
+# NIH chest X-ray (needs data/nih-chest-xrays/images/)
+python train_classifier.py
+
+# Or without activating: use venv python directly
+# ..\.venv\Scripts\python train_mri_classifier.py
+
+
+Docker (optional)
+
+cd b:\Glowlogics\medical-diagnosis-ai
+docker compose up --build
